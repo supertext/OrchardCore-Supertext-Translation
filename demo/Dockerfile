@@ -4,14 +4,14 @@
 # State (SQLite database, media, data protection keys) lives in /data (mount a volume).
 # See docs/DEVELOPER.md -> Demo.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
 WORKDIR /src
 COPY src/ src/
 COPY lib/ lib/
 COPY demo/SupertextDemo/ demo/SupertextDemo/
 RUN dotnet publish demo/SupertextDemo/SupertextDemo.csproj -c Release -o /app -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:aac50ceef10391e78a899e3d2ccd00bbafa2dcb56ccf4586cbccf00edb84fc21
 WORKDIR /app
 COPY --from=build /app .
 COPY demo/entrypoint.sh /usr/local/bin/orchard-entrypoint
