@@ -25,4 +25,5 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 # No VOLUME instruction: Railway rejects it and mounts its own volume at /data.
+# nosemgrep: missing-user-entrypoint -- demo image only: the entrypoint prepares the Railway volume, which is owned by root
 ENTRYPOINT ["orchard-entrypoint"]

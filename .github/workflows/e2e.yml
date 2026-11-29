@@ -70,6 +70,7 @@ jobs:
           # Orchard Core's password rules: upper- and lower-case letters, a digit and a symbol.
           for v in DEMO_ADMIN_PASSWORD DEMO_EDITOR_PASSWORD; do
             value="Ci-$(openssl rand -hex 16)-9!"
+            # nosemgrep: unsafe-add-mask-workflow-command -- a random value made for this run only, masked so it stays out of the log
             echo "::add-mask::$value"
             echo "$v=$value" >> "$GITHUB_ENV"
           done

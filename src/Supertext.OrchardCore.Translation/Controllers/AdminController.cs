@@ -27,6 +27,7 @@ namespace Supertext.OrchardCore.Translation.Controllers;
 /// editor confirms it. The same page exports the item for translation (XLIFF or HTML) and
 /// imports translated files, written back the same way.
 /// </summary>
+// nosemgrep: missing-or-broken-authorization -- every action checks permissions with authorizationService.AuthorizeAsync and returns Forbid()
 [Admin]
 public sealed class AdminController(
     IContentManager contentManager,
