@@ -4,7 +4,10 @@ name: Release
 # "## X.Y.Z" section at the top of CHANGELOG.md (below Unreleased), with every
 # file in VERSION_FILES carrying the same number. Pushes that add no new
 # version do nothing, and a version that is already released is skipped.
-# 0.x versions are published as pre-releases. See docs/DEVELOPER.md → Releasing.
+# 0.x versions are published as pre-releases. Each release is also pushed to
+# nuget.org (job "Publish to NuGet", trusted publishing). Running the workflow by
+# hand for a version that is already released publishes only to NuGet (for
+# example after a failed push). See docs/DEVELOPER.md → Releasing.
 
 on:
   push:
@@ -28,6 +31,9 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
     permissions:
       contents: write # creates the tag and the release
     steps:
@@ -44,9 +50,16 @@ jobs:
             echo "No released version in CHANGELOG.md yet, nothing to do."
             echo "release=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           if gh release view "v$version" >/dev/null 2>&1; then
-            echo "v$version is already released, nothing to do."
-            echo "release=false" >> "$GITHUB_OUTPUT"; exit 0
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "v$version is already released: publishing it to NuGet only."
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "v$version is already released, nothing to do."
+            fi
+            exit 0
           fi
           for f in $VERSION_FILES; do
             if ! grep -qF "$version" "$f"; then
@@ -62,8 +75,8 @@ jobs:
             echo "## What's in $version"
             cat section.md
           } > notes.md
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
       - name: Create the release
         if: steps.version.outputs.release == 'true'
@@ -76,3 +89,34 @@ jobs:
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" \
             --notes-file notes.md "${pre[@]}"
           echo "Released https://github.com/$GH_REPO/releases/tag/v$VERSION"
+
+  nuget:
+    name: Publish to NuGet
+    needs: release
+    if: needs.release.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Supertext.OrchardCore.Translation
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Pack
+        run: dotnet pack src/Supertext.OrchardCore.Translation -c Release -o dist
+      - name: Get a short-lived NuGet API key
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: remy.blaettler # nuget.org profile that owns the trusted publishing policy
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push dist/Supertext.OrchardCore.Translation.*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

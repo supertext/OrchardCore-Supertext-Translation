@@ -2,7 +2,7 @@
 
 Translate Orchard Core content items into other cultures with [Supertext](https://www.supertext.com) AI translation.
 
-![An editor opens an English article in Orchard Core, clicks Translate with Supertext, ticks German (Switzerland) and opens the German draft](docs/images/demo.gif)
+![An editor opens an English article in Orchard Core, clicks Translate with Supertext, ticks German (Switzerland) and opens the German draft](https://raw.githubusercontent.com/Supertext/OrchardCore-Supertext-Translation/main/docs/images/demo.gif)
 
 - **Translate with Supertext**: a button in the content list and the editor translates an item into the cultures you pick. Missing translations are created, existing ones are overwritten after you confirm. Every result is saved as a draft to review.
 - **Export for translation / Import translation**: download an item's texts as an XLIFF 1.2 or HTML file for a translator, a translation tool or Supertext's web app, and import the translated file as drafts.
@@ -32,11 +32,11 @@ Besides translating with Supertext AI, you can export a content item as a file, 
 - **Import:** the file says what it was exported from and for which language. The translations are written with the same rules as a Supertext AI translation, and a summary shows what was imported and what was skipped: source changed since the export (import those anyway with *Also import texts whose source changed since the export*), not translated, formatting changed, not in the file.
 - **Safe:** files over 10 MB, files from another system and translations that add markup the source doesn't have are refused; uploaded files aren't stored.
 
-![Export for translation: file format (XLIFF 1.2 or HTML) and target languages](docs/images/export-for-translation.png)
+![Export for translation: file format (XLIFF 1.2 or HTML) and target languages](https://raw.githubusercontent.com/Supertext/OrchardCore-Supertext-Translation/main/docs/images/export-for-translation.png)
 
-![The import summary: imported texts and the ones skipped and why](docs/images/import-summary.png)
+![The import summary: imported texts and the ones skipped and why](https://raw.githubusercontent.com/Supertext/OrchardCore-Supertext-Translation/main/docs/images/import-summary.png)
 
-Details: [user guide](docs/USER_GUIDE.md#export-for-translation-and-import-a-translated-file).
+Details: [user guide](https://github.com/Supertext/OrchardCore-Supertext-Translation/blob/main/docs/USER_GUIDE.md#export-for-translation-and-import-a-translated-file).
 
 <!-- supertext-plugins:start (shared list, keep identical in every Supertext plugin repo) -->
 ## Supertext plugins for other systems

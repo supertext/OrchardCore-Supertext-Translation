@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-09
+
+- Added: the package is on NuGet: [Supertext.OrchardCore.Translation](https://www.nuget.org/packages/Supertext.OrchardCore.Translation). Install it with `dotnet add package Supertext.OrchardCore.Translation`; building it from the repository is no longer needed. Each release is published there automatically. The package shows the Supertext logo as its icon, and its page on nuget.org shows this plugin's README without the list of all Supertext plugins.
 - Changed: the Supertext SDK is now the NuGet package [Supertext.Sdk](https://www.nuget.org/packages/Supertext.Sdk) 0.8.3 (was 0.7.0), a dependency of the module, instead of a copy compiled into it. Nothing changes for editors.
 - Changed: the package now requires System.Security.Cryptography.Pkcs 10.0.16 or later (was 10.0.15; latest .NET 10 servicing release).
 - Changed: the demo uses AngleSharp 1.11.1 (was 1.11.0).

@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);CS8632</NoWarn>
     <ImplicitUsings>enable</ImplicitUsings>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <PackageId>Supertext.OrchardCore.Translation</PackageId>
     <Title>Supertext Translation for Orchard Core</Title>
     <Authors>Supertext AG</Authors>
@@ -15,6 +15,10 @@
     <PackageTags>OrchardCore;OrchardCoreCMS;Module;translation;localization;Supertext</PackageTags>
     <PackageProjectUrl>https://github.com/Supertext/OrchardCore-Supertext-Translation</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Company>Supertext AG</Company>
+    <RepositoryUrl>https://github.com/Supertext/OrchardCore-Supertext-Translation</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
@@ -53,7 +57,22 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <!-- The Supertext logo, same icon as the Supertext SDK and the Kentico package on NuGet. -->
+    <None Include="icon.png" Pack="true" PackagePath="/" />
   </ItemGroup>
 
+  <!-- The package README is the repository README without the shared list of all Supertext plugins (from the
+       supertext-plugins:start marker on): nuget.org shows only what this package does, how to install it and the guides. -->
+  <Target Name="SupertextPackageReadme" BeforeTargets="GenerateNuspec;_GetPackageFiles">
+    <PropertyGroup>
+      <_SupertextReadme>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../README.md'))</_SupertextReadme>
+      <_SupertextReadmeEnd>$(_SupertextReadme.IndexOf('&lt;!-- supertext-plugins:start'))</_SupertextReadmeEnd>
+      <_SupertextReadme Condition="'$(_SupertextReadmeEnd)' != '-1'">$(_SupertextReadme.Substring(0, $(_SupertextReadmeEnd)).TrimEnd())</_SupertextReadme>
+      <_SupertextReadmePath>$(IntermediateOutputPath)package/README.md</_SupertextReadmePath>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_SupertextReadmePath)" Lines="$(_SupertextReadme)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(_SupertextReadmePath)" Pack="true" PackagePath="/" />
+    </ItemGroup>
+  </Target>
 </Project>

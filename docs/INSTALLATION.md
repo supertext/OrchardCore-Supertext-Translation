@@ -11,15 +11,18 @@ For administrators who install and configure the module.
 
 ## Install
 
-The module is a NuGet package (an Orchard Core module). It is not on nuget.org yet; until then, build it from this repository:
+The module is a NuGet package (an Orchard Core module): [Supertext.OrchardCore.Translation](https://www.nuget.org/packages/Supertext.OrchardCore.Translation). In your Orchard Core web project:
+
+```bash
+dotnet add package Supertext.OrchardCore.Translation
+```
+
+NuGet also installs the [Supertext SDK](https://www.nuget.org/packages/Supertext.Sdk) it uses.
+
+To try an unreleased version, build the package from this repository and add it from that folder, or reference the project directly:
 
 ```bash
 dotnet pack src/Supertext.OrchardCore.Translation -c Release -o ./packages
-```
-
-Then, in your Orchard Core web project, add the package (from that folder as a package source) or reference the project directly:
-
-```bash
 dotnet add package Supertext.OrchardCore.Translation --source ./packages
 # or
 dotnet add reference path/to/src/Supertext.OrchardCore.Translation/Supertext.OrchardCore.Translation.csproj
@@ -31,7 +34,7 @@ In a setup recipe, add `"Supertext.OrchardCore.Translation"` to the `feature` st
 
 ## Update
 
-Update the package version (or pull the repository), build and restart. Settings and translations are kept.
+Update the package (`dotnet add package Supertext.OrchardCore.Translation` installs the newest version), build and restart. Settings and translations are kept.
 
 ## Uninstall
 
