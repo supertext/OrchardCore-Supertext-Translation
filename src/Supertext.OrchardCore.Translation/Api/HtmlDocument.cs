@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using SdkHtmlDocument = Supertext.OrchardCore.Translation.Sdk.V1.HtmlDocument;
-using SdkSegment = Supertext.OrchardCore.Translation.Sdk.V1.Segment;
+using SdkHtmlDocument = Supertext.Sdk.V1.HtmlDocument;
+using SdkSegment = Supertext.Sdk.V1.Segment;
 
 namespace Supertext.OrchardCore.Translation.Api;
 

@@ -97,7 +97,7 @@ public static class VersionReports
     public static InstallationReporter CreateReporter(ReportingContext context, IReadOnlyList<PluginHealth.LanguageMapping> languages = null)
     {
         var keyCheckOptions = SupertextClient.KeyCheckOptions(context.Endpoint);
-        var clientOptions = new Sdk.V1.SupertextClientOptions
+        var clientOptions = new Supertext.Sdk.V1.SupertextClientOptions
         {
             BaseUrl = keyCheckOptions.BaseUrl,
             UserAgent = keyCheckOptions.UserAgent,
@@ -110,16 +110,16 @@ public static class VersionReports
             SiteUrl = context.SiteUrl,
             Plugin = new NameVersion(PluginName, string.IsNullOrEmpty(context.ModuleVersion) ? "0.0.0" : context.ModuleVersion),
             System = new NameVersion(SystemName, string.IsNullOrEmpty(context.OrchardVersion) ? null : context.OrchardVersion),
-            SdkVersion = Sdk.SdkInfo.Version,
+            SdkVersion = Supertext.Sdk.SdkInfo.Version,
             CallbackUrl = CallbackUrl(context.SiteUrl),
             ReportUrl = context.ReportUrl,
             KeyChecker = KeyChecker.FromDelegates(
                 async (key, ct) =>
                 {
-                    var c = await new Sdk.V1.SupertextClient(key, clientOptions).CheckApiKeyAsync(ct);
+                    var c = await new Supertext.Sdk.V1.SupertextClient(key, clientOptions).CheckApiKeyAsync(ct);
                     return new KeyCheck(c.Status, c.CheckedAt, c.HttpStatus, c.ErrorCode, c.Fingerprint);
                 },
-                Sdk.V1.ApiKeyCheck.FingerprintOf),
+                Supertext.Sdk.V1.ApiKeyCheck.FingerprintOf),
             HttpClient = context.HttpClient,
             TimeProvider = context.TimeProvider,
             Languages = languages is null ? null : () => languages,

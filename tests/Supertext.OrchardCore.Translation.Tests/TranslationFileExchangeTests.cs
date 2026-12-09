@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using Supertext.OrchardCore.Translation.Api;
-using Supertext.OrchardCore.Translation.Sdk.Files;
+using Supertext.Sdk.Files;
 using Supertext.OrchardCore.Translation.Services;
 using Supertext.OrchardCore.Translation.Settings;
 using Xunit;
