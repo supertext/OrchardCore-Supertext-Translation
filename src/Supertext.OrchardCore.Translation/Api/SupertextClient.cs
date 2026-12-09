@@ -54,9 +54,8 @@ public sealed record SupertextConnection(string Endpoint, string ApiKey, int Pol
 }
 
 /// <summary>
-/// Supertext AI file translation (https://api.supertext.com/v1/) through the Supertext SDK
-/// bundled in <c>lib/supertext-sdk</c> (namespace <c>Supertext.OrchardCore.Translation.Sdk.V1</c>,
-/// compiled into this module): upload one HTML document, poll its status, download the
+/// Supertext AI file translation (https://api.supertext.com/v1/) through the Supertext SDK,
+/// the NuGet package <c>Supertext.Sdk</c> (namespace <c>Supertext.Sdk.V1</c>): upload one HTML document, poll its status, download the
 /// translation, delete the file; the auth header and HTTP 429 retries are the SDK's too.
 /// Language codes are resolved before (<see cref="LanguageMapping"/>) and sent as they are. Requests go through the module's <see cref="HttpClient"/>. SDK errors come out as
 /// this module's <see cref="SupertextException"/>, whose template <c>SupertextMessages</c> shows
@@ -64,7 +63,7 @@ public sealed record SupertextConnection(string Endpoint, string ApiKey, int Pol
 /// </summary>
 public sealed partial class SupertextClient(HttpClient http)
 {
-    public const string DefaultEndpoint = Sdk.V1.SupertextClient.LiveBaseUrl;
+    public const string DefaultEndpoint = Supertext.Sdk.V1.SupertextClient.LiveBaseUrl;
 
     /// <summary>
     /// Supertext's review service (translation proxy of Supertext Localization Review). It speaks the
@@ -77,7 +76,7 @@ public sealed partial class SupertextClient(HttpClient http)
     public static string UserAgent => "OrchardCore-Supertext-Translation/" + (string.IsNullOrEmpty(Services.ModuleVersion.Current) ? "0.0.0" : Services.ModuleVersion.Current);
 
     /// <summary>Documents above this size are split into several requests.</summary>
-    public const int MaxDocumentCharacters = Sdk.V1.SupertextClient.DefaultMaxCharacters;
+    public const int MaxDocumentCharacters = Supertext.Sdk.V1.SupertextClient.DefaultMaxCharacters;
 
     /// <param name="targetLanguage">Supertext target code ("de-CH", "es"; see <see cref="LanguageMapping.Target"/>)</param>
     /// <param name="sourceLanguage">Supertext source code ("en"), empty for auto-detection</param>
@@ -86,35 +85,63 @@ public sealed partial class SupertextClient(HttpClient http)
         => CallAsync(() => CreateSdkClient(connection).TranslateHtmlAsync(html, targetLanguage, NullIfEmpty(sourceLanguage), ToPoliteness(politeness), ct));
 
     /// <summary>
-    /// Translates segments in as few documents as the size limit allows.
+    /// Translates segments in as few documents as the size limit allows, one document after the other.
+    /// Unlike the SDK's <c>TranslateTextsAsync</c>, a text missing from the answer doesn't fail the language:
+    /// that field keeps its source text.
     /// </summary>
     /// <returns>segment index => translation; missing segments (and HTML whose Liquid came back damaged) are left out</returns>
     public async Task<Dictionary<int, string>> TranslateSegmentsAsync(SupertextConnection connection, IReadOnlyList<HtmlDocument.Segment> segments, string targetLanguage, string sourceLanguage, string politeness, CancellationToken ct = default)
     {
         var prepared = segments.Select(HtmlDocument.ToSdk).ToList();
-        var keyed = prepared.Select((p, i) => new KeyValuePair<string, Sdk.V1.Segment>(i.ToString(System.Globalization.CultureInfo.InvariantCulture), p.Segment));
         var result = new Dictionary<int, string>();
         var client = CreateSdkClient(connection);
-        foreach (var batch in Sdk.V1.SupertextClient.Batches(keyed, MaxDocumentCharacters))
+        foreach (var batch in Batches(prepared.Select(p => p.Segment).ToList(), MaxDocumentCharacters))
         {
-            var batchSegments = batch.Select(pair => pair.Value).ToList();
-            var translated = await CallAsync(() => client.TranslateHtmlAsync(Sdk.V1.HtmlDocument.Build(batchSegments), targetLanguage, NullIfEmpty(sourceLanguage), ToPoliteness(politeness), ct));
-            var parsed = Sdk.V1.HtmlDocument.Parse(translated, batchSegments);
+            var batchSegments = batch.Select(index => prepared[index].Segment).ToList();
+            var translated = await CallAsync(() => client.TranslateHtmlAsync(Supertext.Sdk.V1.HtmlDocument.Build(batchSegments), targetLanguage, NullIfEmpty(sourceLanguage), ToPoliteness(politeness), ct));
+            var parsed = Supertext.Sdk.V1.HtmlDocument.Parse(translated, batchSegments);
             for (var i = 0; i < batch.Count; i++)
             {
-                var index = int.Parse(batch[i].Key, System.Globalization.CultureInfo.InvariantCulture);
-                var text = HtmlDocument.FromSdk(parsed[i], prepared[index].Liquid);
+                var text = HtmlDocument.FromSdk(parsed[i], prepared[batch[i]].Liquid);
                 if (text is not null)
                 {
-                    result[index] = text;
+                    result[batch[i]] = text;
                 }
             }
         }
         return result;
     }
 
+    /// <summary>
+    /// Splits the non-blank segments (by index) into documents of at most <paramref name="maxCharacters"/>
+    /// characters as the SDK packs them; a longer segment goes alone.
+    /// </summary>
+    public static List<List<int>> Batches(IReadOnlyList<Supertext.Sdk.V1.Segment> segments, int maxCharacters)
+    {
+        var batches = new List<List<int>>();
+        List<int> current = null;
+        long length = 0;
+        for (var index = 0; index < segments.Count; index++)
+        {
+            if (string.IsNullOrWhiteSpace(segments[index].Text))
+            {
+                continue;
+            }
+            var size = Supertext.Sdk.V1.HtmlDocument.Build([segments[index]]).Length;
+            if (current is null || (current.Count > 0 && length + size > maxCharacters))
+            {
+                current = [];
+                batches.Add(current);
+                length = 0;
+            }
+            current.Add(index);
+            length += size;
+        }
+        return batches;
+    }
+
     /// <summary>Options for the SDK client that runs the key check of the version reports (same endpoint and user agent).</summary>
-    public static Sdk.V1.SupertextClientOptions KeyCheckOptions(string endpoint)
+    public static Supertext.Sdk.V1.SupertextClientOptions KeyCheckOptions(string endpoint)
         => new()
         {
             BaseUrl = string.IsNullOrWhiteSpace(endpoint) ? DefaultEndpoint : endpoint.Trim(),
@@ -125,10 +152,10 @@ public sealed partial class SupertextClient(HttpClient http)
     public static string NormalizeApiKey(string apiKey)
         => AuthPrefix().Replace(apiKey ?? string.Empty, string.Empty).Trim();
 
-    private Sdk.V1.SupertextClient CreateSdkClient(SupertextConnection connection)
+    private Supertext.Sdk.V1.SupertextClient CreateSdkClient(SupertextConnection connection)
     {
         var endpoint = string.IsNullOrWhiteSpace(connection.Endpoint) ? DefaultEndpoint : connection.Endpoint.Trim();
-        return new Sdk.V1.SupertextClient(NormalizeApiKey(connection.ApiKey), new Sdk.V1.SupertextClientOptions
+        return new Supertext.Sdk.V1.SupertextClient(NormalizeApiKey(connection.ApiKey), new Supertext.Sdk.V1.SupertextClientOptions
         {
             BaseUrl = endpoint,
             PollInterval = TimeSpan.FromSeconds(Math.Max(1, connection.PollIntervalSeconds)),
@@ -140,11 +167,11 @@ public sealed partial class SupertextClient(HttpClient http)
 
     private static string NullIfEmpty(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
-    private static Sdk.V1.Politeness ToPoliteness(string politeness) => politeness switch
+    private static Supertext.Sdk.V1.Politeness ToPoliteness(string politeness) => politeness switch
     {
-        "more" => Sdk.V1.Politeness.More,
-        "less" => Sdk.V1.Politeness.Less,
-        _ => Sdk.V1.Politeness.Default,
+        "more" => Supertext.Sdk.V1.Politeness.More,
+        "less" => Supertext.Sdk.V1.Politeness.Less,
+        _ => Supertext.Sdk.V1.Politeness.Default,
     };
 
     private static async Task<T> CallAsync<T>(Func<Task<T>> call)
@@ -153,7 +180,7 @@ public sealed partial class SupertextClient(HttpClient http)
         {
             return await call();
         }
-        catch (Sdk.V1.SupertextException e)
+        catch (Supertext.Sdk.V1.SupertextException e)
         {
             throw FromSdk(e);
         }
@@ -163,33 +190,33 @@ public sealed partial class SupertextClient(HttpClient http)
     /// The module's message for an SDK error code. Keep the switch arms literal:
     /// <c>LocalizationTests</c> reads them to check the .po files.
     /// </summary>
-    internal static SupertextException FromSdk(Sdk.V1.SupertextException e)
+    internal static SupertextException FromSdk(Supertext.Sdk.V1.SupertextException e)
     {
         var template = e.Code switch
         {
-            Sdk.V1.SupertextErrorCodes.MissingApiKey => "No Supertext API key configured (Settings → Supertext, or SUPERTEXT_API_KEY). No Supertext account yet? Create one at https://www.supertext.com/person/en/account/signin. Generate your API key at https://www.supertext.com/en/integrations/api (supertext.com → Integrations → API, requires the Admin role).",
-            Sdk.V1.SupertextErrorCodes.AuthenticationFailure => "Authentication failed. Please check the Supertext API key. No Supertext account yet? Create one at https://www.supertext.com/person/en/account/signin. Generate your API key at https://www.supertext.com/en/integrations/api (supertext.com → Integrations → API, requires the Admin role).",
-            Sdk.V1.SupertextErrorCodes.InvalidLanguagePair => "Supertext does not support this language pair ({0} → {1}). Check the language mapping under Settings → Supertext.",
-            Sdk.V1.SupertextErrorCodes.UnsupportedLanguage => "The language {0} has no Supertext language yet. Ask your administrator to map it under Settings → Supertext → Language mapping.",
-            Sdk.V1.SupertextErrorCodes.UnsupportedFeature => "Supertext offers no formal or informal tone for this language. Ask your administrator to set the form of address under Settings → Supertext to As in the source.",
-            Sdk.V1.SupertextErrorCodes.NotFound => "The requested Supertext resource was not found.",
-            Sdk.V1.SupertextErrorCodes.PayloadTooLarge => "The content is too large for Supertext to translate in one go.",
-            Sdk.V1.SupertextErrorCodes.TooManyRequests => "Too many requests to Supertext. Please try again shortly.",
-            Sdk.V1.SupertextErrorCodes.ServiceUnavailable => "The Supertext service is currently unavailable.",
-            Sdk.V1.SupertextErrorCodes.TransportError => "Could not reach Supertext.",
-            Sdk.V1.SupertextErrorCodes.NoFileId => "Supertext did not return a file id.",
-            Sdk.V1.SupertextErrorCodes.TranslationError => "Supertext failed to translate the document.",
-            Sdk.V1.SupertextErrorCodes.QuotaExceeded => "Your Supertext translation limit is exceeded.",
-            Sdk.V1.SupertextErrorCodes.FileDeleted => "The Supertext file was deleted before it could be downloaded.",
-            Sdk.V1.SupertextErrorCodes.Timeout => "Timed out waiting for the Supertext translation.",
-            Sdk.V1.SupertextErrorCodes.IncompleteResponse => "The translated document was empty.",
+            Supertext.Sdk.V1.SupertextErrorCodes.MissingApiKey => "No Supertext API key configured (Settings → Supertext, or SUPERTEXT_API_KEY). No Supertext account yet? Create one at https://www.supertext.com/person/en/account/signin. Generate your API key at https://www.supertext.com/en/integrations/api (supertext.com → Integrations → API, requires the Admin role).",
+            Supertext.Sdk.V1.SupertextErrorCodes.AuthenticationFailure => "Authentication failed. Please check the Supertext API key. No Supertext account yet? Create one at https://www.supertext.com/person/en/account/signin. Generate your API key at https://www.supertext.com/en/integrations/api (supertext.com → Integrations → API, requires the Admin role).",
+            Supertext.Sdk.V1.SupertextErrorCodes.InvalidLanguagePair => "Supertext does not support this language pair ({0} → {1}). Check the language mapping under Settings → Supertext.",
+            Supertext.Sdk.V1.SupertextErrorCodes.UnsupportedLanguage => "The language {0} has no Supertext language yet. Ask your administrator to map it under Settings → Supertext → Language mapping.",
+            Supertext.Sdk.V1.SupertextErrorCodes.UnsupportedFeature => "Supertext offers no formal or informal tone for this language. Ask your administrator to set the form of address under Settings → Supertext to As in the source.",
+            Supertext.Sdk.V1.SupertextErrorCodes.NotFound => "The requested Supertext resource was not found.",
+            Supertext.Sdk.V1.SupertextErrorCodes.PayloadTooLarge => "The content is too large for Supertext to translate in one go.",
+            Supertext.Sdk.V1.SupertextErrorCodes.TooManyRequests => "Too many requests to Supertext. Please try again shortly.",
+            Supertext.Sdk.V1.SupertextErrorCodes.ServiceUnavailable => "The Supertext service is currently unavailable.",
+            Supertext.Sdk.V1.SupertextErrorCodes.TransportError => "Could not reach Supertext.",
+            Supertext.Sdk.V1.SupertextErrorCodes.NoFileId => "Supertext did not return a file id.",
+            Supertext.Sdk.V1.SupertextErrorCodes.TranslationError => "Supertext failed to translate the document.",
+            Supertext.Sdk.V1.SupertextErrorCodes.QuotaExceeded => "Your Supertext translation limit is exceeded.",
+            Supertext.Sdk.V1.SupertextErrorCodes.FileDeleted => "The Supertext file was deleted before it could be downloaded.",
+            Supertext.Sdk.V1.SupertextErrorCodes.Timeout => "Timed out waiting for the Supertext translation.",
+            Supertext.Sdk.V1.SupertextErrorCodes.IncompleteResponse => "The translated document was empty.",
             _ => "Supertext answered with HTTP {0}.",
         };
         object[] args = e.Code switch
         {
-            Sdk.V1.SupertextErrorCodes.InvalidLanguagePair => [string.IsNullOrEmpty(e.SourceLang) ? "?" : e.SourceLang, string.IsNullOrEmpty(e.TargetLang) ? "?" : e.TargetLang],
-            Sdk.V1.SupertextErrorCodes.UnsupportedLanguage => [FirstNonEmpty(e.TargetLang, e.SourceLang, "?")],
-            Sdk.V1.SupertextErrorCodes.UnexpectedStatus => [e.Status ?? 0],
+            Supertext.Sdk.V1.SupertextErrorCodes.InvalidLanguagePair => [string.IsNullOrEmpty(e.SourceLang) ? "?" : e.SourceLang, string.IsNullOrEmpty(e.TargetLang) ? "?" : e.TargetLang],
+            Supertext.Sdk.V1.SupertextErrorCodes.UnsupportedLanguage => [FirstNonEmpty(e.TargetLang, e.SourceLang, "?")],
+            Supertext.Sdk.V1.SupertextErrorCodes.UnexpectedStatus => [e.Status ?? 0],
             _ => [],
         };
         return new SupertextException(template, args, e.Detail, e, e.Code, e.Status);

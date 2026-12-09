@@ -14,16 +14,16 @@ namespace Supertext.OrchardCore.Translation.Api;
 public static class LanguageMapping
 {
     /// <summary>Target languages Supertext offers (code, English name, whether formal/informal is offered).</summary>
-    public static IReadOnlyList<Sdk.V1.TargetLanguage> Targets => Sdk.V1.Languages.Targets;
+    public static IReadOnlyList<Supertext.Sdk.V1.TargetLanguage> Targets => Supertext.Sdk.V1.Languages.Targets;
 
     /// <summary>Supertext's targets sorted by English name, for the mapping selects.</summary>
-    public static IReadOnlyList<Sdk.V1.TargetLanguage> TargetOptions => Sdk.V1.Languages.TargetOptions();
+    public static IReadOnlyList<Supertext.Sdk.V1.TargetLanguage> TargetOptions => Supertext.Sdk.V1.Languages.TargetOptions();
 
     /// <summary>What the settings page preselects for a culture without a stored code: the exact match, else the SDK default ("de" → "de-DE"), else null ("en-IE").</summary>
-    public static string SuggestTarget(string culture) => Sdk.V1.Languages.SuggestTarget(culture);
+    public static string SuggestTarget(string culture) => Supertext.Sdk.V1.Languages.SuggestTarget(culture);
 
     /// <summary>Whether a code is one of Supertext's targets (apart from case and <c>_</c>/<c>-</c>).</summary>
-    public static bool IsSupportedTarget(string code) => Sdk.V1.Languages.IsSupportedTarget(code);
+    public static bool IsSupportedTarget(string code) => Supertext.Sdk.V1.Languages.IsSupportedTarget(code);
 
     /// <summary>
     /// The stored mapping brought up to date (run on every read, persisted by the next save): a code
@@ -64,31 +64,31 @@ public static class LanguageMapping
     /// <summary>The Supertext target code for a culture.</summary>
     /// <exception cref="SupertextException">Template for <c>unsupported_language</c> when the culture is neither mapped, nor a Supertext code, nor has a default.</exception>
     public static string Target(string culture, IReadOnlyDictionary<string, string> mapping)
-        => Resolve(() => Sdk.V1.Languages.Target(culture, mapping));
+        => Resolve(() => Supertext.Sdk.V1.Languages.Target(culture, mapping));
 
     /// <summary>The Supertext source code for a culture ("en-US" → "en"); empty stays empty (Supertext detects the language).</summary>
     /// <exception cref="SupertextException">Template for <c>unsupported_language</c>.</exception>
     public static string Source(string culture, IReadOnlyDictionary<string, string> mapping)
-        => Resolve(() => Sdk.V1.Languages.Source(culture, mapping));
+        => Resolve(() => Supertext.Sdk.V1.Languages.Source(culture, mapping));
 
     /// <summary>The target code, or null when the culture has none yet (for the settings page).</summary>
     public static string TargetOrNull(string culture, IReadOnlyDictionary<string, string> mapping)
     {
         try
         {
-            return Sdk.V1.Languages.Target(culture, mapping);
+            return Supertext.Sdk.V1.Languages.Target(culture, mapping);
         }
-        catch (Sdk.V1.SupertextException)
+        catch (Supertext.Sdk.V1.SupertextException)
         {
             return null;
         }
     }
 
     /// <summary>The Supertext target that equals the culture apart from case and <c>_</c>/<c>-</c> ("de_ch" → "de-CH"; "de" → null, its default is <see cref="SuggestTarget"/>).</summary>
-    public static string MatchTarget(string culture) => Sdk.V1.Languages.MatchTarget(culture);
+    public static string MatchTarget(string culture) => Supertext.Sdk.V1.Languages.MatchTarget(culture);
 
     /// <summary>Whether Supertext offers formal/informal for a target code; null for a code that isn't in the SDK's list.</summary>
-    public static bool? SupportsPoliteness(string target) => Sdk.V1.Languages.SupportsPoliteness(target);
+    public static bool? SupportsPoliteness(string target) => Supertext.Sdk.V1.Languages.SupportsPoliteness(target);
 
     /// <summary>
     /// The form of address to send for a target: the setting, except "default" for a target Supertext
@@ -104,7 +104,7 @@ public static class LanguageMapping
         {
             return resolve();
         }
-        catch (Sdk.V1.SupertextException e)
+        catch (Supertext.Sdk.V1.SupertextException e)
         {
             throw SupertextClient.FromSdk(e);
         }

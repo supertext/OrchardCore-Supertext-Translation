@@ -1,6 +1,6 @@
 using System.Text;
 using Supertext.OrchardCore.Translation.Api;
-using Supertext.OrchardCore.Translation.Sdk.Files;
+using Supertext.Sdk.Files;
 
 namespace Supertext.OrchardCore.Translation.Services;
 

@@ -15,7 +15,7 @@ using OrchardCore.Environment.Extensions;
 using OrchardCore.Environment.Shell;
 using OrchardCore.Localization;
 using Supertext.OrchardCore.Translation.Api;
-using Supertext.OrchardCore.Translation.Sdk.Files;
+using Supertext.Sdk.Files;
 using Supertext.OrchardCore.Translation.Services;
 using Supertext.OrchardCore.Translation.ViewModels;
 

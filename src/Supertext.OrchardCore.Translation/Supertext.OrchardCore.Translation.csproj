@@ -34,6 +34,8 @@
     <PackageReference Include="OrchardCore.Localization.Abstractions" Version="3.0.1" />
     <PackageReference Include="OrchardCore.Navigation.Core" Version="3.0.1" />
     <PackageReference Include="OrchardCore.Settings.Core" Version="3.0.1" />
+    <!-- The Supertext SDK from NuGet (https://www.nuget.org/packages/Supertext.Sdk), namespaces Supertext.Sdk, .V1 and .Files. -->
+    <PackageReference Include="Supertext.Sdk" Version="0.8.3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -46,8 +48,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The Supertext SDK, bundled (namespace Supertext.OrchardCore.Translation.Sdk and .Sdk.V1): see lib/supertext-sdk/README.md -->
-    <Compile Include="../../lib/supertext-sdk/src/**/*.cs" Link="Sdk/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- Supertext Plugin Health, bundled (namespace Supertext.OrchardCore.Translation.PluginHealth): see lib/supertext-plugin-health/README.md -->
     <Compile Include="../../lib/supertext-plugin-health/src/**/*.cs" Link="PluginHealth/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using OrchardCore.Entities;
 using Supertext.OrchardCore.Translation.Api;
 using Supertext.OrchardCore.Translation.PluginHealth;
-using Supertext.OrchardCore.Translation.Sdk.V1;
+using Supertext.Sdk.V1;
 using Supertext.OrchardCore.Translation.Services;
 using Xunit;
 
@@ -83,7 +83,7 @@ public class VersionReportsTests
         Assert.Equal("3.0.1", report["system"]!["version"]!.GetValue<string>());
         Assert.Equal("https://www.example.ch/supertext/ping", report["callback"]!["url"]!.GetValue<string>());
         Assert.True(report["api_key_configured"]!.GetValue<bool>());
-        Assert.Equal(Supertext.OrchardCore.Translation.Sdk.SdkInfo.Version, report["sdk_version"]!.GetValue<string>());
+        Assert.Equal(Supertext.Sdk.SdkInfo.Version, report["sdk_version"]!.GetValue<string>());
         Assert.DoesNotContain(Key, http.Reports.Single());
 
         // Same versions, same key: nothing to do, no request at all.

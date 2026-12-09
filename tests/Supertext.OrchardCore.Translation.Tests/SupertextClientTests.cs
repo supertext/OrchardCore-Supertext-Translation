@@ -15,6 +15,18 @@ public class SupertextClientTests
     private static readonly SupertextConnection Connection = new("https://api.test/v1/", "Supertext-Auth-Key test-key", PollIntervalSeconds: 1, PollTimeoutSeconds: 10);
 
     [Fact]
+    public void Packs_non_blank_segments_into_documents_within_the_limit()
+    {
+        Supertext.Sdk.V1.Segment[] segments = [new("aaaa", false), new(" ", false), new("bbbb", false), new(new string('c', 200), false), new("dd", false)];
+        var one = Supertext.Sdk.V1.HtmlDocument.Build([segments[0]]).Length;
+
+        var batches = SupertextClient.Batches(segments, 2 * one);
+
+        Assert.Equal([[0, 2], [3], [4]], batches);
+        Assert.Equal([[0, 2, 3, 4]], SupertextClient.Batches(segments, 100_000));
+    }
+
+    [Fact]
     public async Task Translates_segments_in_one_document_and_keeps_liquid()
     {
         var handler = new FakeApi(html => html
