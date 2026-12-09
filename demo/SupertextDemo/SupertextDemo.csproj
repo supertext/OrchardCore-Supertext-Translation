@@ -16,7 +16,7 @@
       Orchard Core's 9.1 line. SixLabors.ImageSharp stays at Orchard Core's 3.1.x: the patched 3.2.0 and 4.x need a
       Six Labors license key to build.
     -->
-    <PackageReference Include="AngleSharp" Version="1.11.0" />
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
     <PackageReference Include="HtmlSanitizer" Version="9.1.982" />
   </ItemGroup>
 

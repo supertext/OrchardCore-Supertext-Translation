@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## Unreleased
 
 - Changed: the Supertext SDK is now the NuGet package [Supertext.Sdk](https://www.nuget.org/packages/Supertext.Sdk) 0.8.3 (was 0.7.0), a dependency of the module, instead of a copy compiled into it. Nothing changes for editors.
+- Changed: the package now requires System.Security.Cryptography.Pkcs 10.0.16 or later (was 10.0.15; latest .NET 10 servicing release).
+- Changed: the demo uses AngleSharp 1.11.1 (was 1.11.0).
 
 ## 1.1.0 — 2026-11-26
 
