@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+- Security: the demo uses Microsoft.Identity.Web 4.19.0 and Microsoft.Bcl.Cryptography 10.0.16: Orchard Core 3.0.1 pulls in older versions with known vulnerabilities (GHSA-699m-v2jh-245p, GHSA-jhxf-6qff-p2jg). Sites running Orchard Core 3.0.1 can do the same with a `PackageReference` to these versions.
+
 ## 1.2.0 — 2026-12-09
 
 - Added: the package is on NuGet: [Supertext.OrchardCore.Translation](https://www.nuget.org/packages/Supertext.OrchardCore.Translation). Install it with `dotnet add package Supertext.OrchardCore.Translation`; building it from the repository is no longer needed. Each release is published there automatically. The package shows the Supertext logo as its icon, and its page on nuget.org shows this plugin's README without the list of all Supertext plugins.
