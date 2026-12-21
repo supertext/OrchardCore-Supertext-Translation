@@ -169,7 +169,7 @@ Turn it on per culture that is translated **into**: **Settings → Supertext →
 
 **Send configuration to Supertext** (**Settings → Supertext → Support**, needs *Manage Supertext settings*) sends Supertext, on demand, the modules and themes installed in Orchard Core (name, version, enabled or not; Orchard Core's own are left out) and the Supertext language of each culture, so Supertext support can help with a setup question. It sends nothing else and doesn't save the settings; nothing is sent while version information is off. A notification then says how many modules, themes and languages were sent.
 
-**The ping endpoint** `GET <site>/supertext/ping?challenge=…` is public (no login) and answers only `{"ok":true,"plugin":"OrchardCore-Supertext-Translation","challenge":"…"}`, so Supertext can see that the site is reachable from the internet. It returns nothing else: no versions, no settings, no data, and it is never cached (`Cache-Control: no-store`). If a firewall or an authentication proxy protects the whole site, Supertext simply sees it as unreachable.
+**The ping endpoint** `GET <site>/supertext/ping?challenge=…` is public (no login) and answers only `{"ok":true,"plugin":"orchardcore-supertext-translation","challenge":"…"}`, so Supertext can see that the site is reachable from the internet. It returns nothing else: no versions, no settings, no data, and it is never cached (`Cache-Control: no-store`). If a firewall or an authentication proxy protects the whole site, Supertext simply sees it as unreachable.
 
 The module keeps its state (what was reported last, the latest key check) in the site settings document, next to the Supertext settings.
 

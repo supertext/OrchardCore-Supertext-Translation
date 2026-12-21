@@ -42,8 +42,8 @@ public sealed record ReportingContext(bool Enabled, string SiteUrl, string Modul
 /// </summary>
 public static class VersionReports
 {
-    /// <summary>The GitHub repository name, sent as <c>plugin.name</c> and in the ping answer.</summary>
-    public const string PluginName = "OrchardCore-Supertext-Translation";
+    /// <summary>The plugin's slug, sent as <c>plugin.name</c> and in the ping answer: its GitHub repository name in lower case (integrations-demo-assets → DEMOS.md).</summary>
+    public const string PluginName = "orchardcore-supertext-translation";
 
     /// <summary><c>system.name</c>, in Orchard Core's own spelling.</summary>
     public const string SystemName = "Orchard Core";

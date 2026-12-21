@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+- Version reports and the ping answer name the plugin by its slug, `orchardcore-supertext-translation`: the GitHub repository name in lower case, the identifier Supertext uses for it everywhere (admin plane, platform-api, Plugin Health). It sent `OrchardCore-Supertext-Translation` before; Plugin Health maps the old name, so the installation keeps its history. Requests to the Supertext API keep their User-Agent.
 - Security: the demo uses Microsoft.Identity.Web 4.19.0 and Microsoft.Bcl.Cryptography 10.0.16: Orchard Core 3.0.1 pulls in older versions with known vulnerabilities (GHSA-699m-v2jh-245p, GHSA-jhxf-6qff-p2jg). Sites running Orchard Core 3.0.1 can do the same with a `PackageReference` to these versions.
 
 ## 1.2.0 — 2026-12-09

@@ -52,7 +52,7 @@ public class VersionReportsTests
         Assert.Equal(200, ok.Status);
         Assert.Equal("no-store", ok.Headers["Cache-Control"]);
         Assert.Equal("application/json", ok.Headers["Content-Type"]);
-        Assert.Equal("OrchardCore-Supertext-Translation", JsonNode.Parse(ok.Body)!["plugin"]!.GetValue<string>());
+        Assert.Equal("orchardcore-supertext-translation", JsonNode.Parse(ok.Body)!["plugin"]!.GetValue<string>());
         Assert.Equal("abcdefghijklmnop_-12", JsonNode.Parse(ok.Body)!["challenge"]!.GetValue<string>());
 
         Assert.Equal(400, VersionReports.Ping("short", enabled: true).Status);
@@ -77,7 +77,7 @@ public class VersionReportsTests
         var report = JsonNode.Parse(http.Reports.Single())!;
         Assert.Equal("installed", report["event"]!.GetValue<string>());
         Assert.Equal("https://www.example.ch", report["site_url"]!.GetValue<string>());
-        Assert.Equal("OrchardCore-Supertext-Translation", report["plugin"]!["name"]!.GetValue<string>());
+        Assert.Equal("orchardcore-supertext-translation", report["plugin"]!["name"]!.GetValue<string>());
         Assert.Equal("1.2.3", report["plugin"]!["version"]!.GetValue<string>());
         Assert.Equal("Orchard Core", report["system"]!["name"]!.GetValue<string>());
         Assert.Equal("3.0.1", report["system"]!["version"]!.GetValue<string>());
