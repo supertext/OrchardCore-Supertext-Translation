@@ -184,7 +184,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p e2e-debug
-          cp -r Tests/E2E/artifacts e2e-debug/ 2>/dev/null || true
+          cp -R Tests/E2E/artifacts e2e-debug/ 2>/dev/null || true
           cp Tests/Docs/stand-in.log e2e-debug/ 2>/dev/null || true
           for c in demo-live demo-docs; do docker logs "$c" > "e2e-debug/$c.log" 2>&1 || true; done
 
